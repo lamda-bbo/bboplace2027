@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBOPlace 2027 — Single- and Multi-Objective Black-Box Optimization for Chip Macro Placement</title>
+  <meta name="description" content="BBOPlace 2027: Single- and Multi-Objective Black-Box Optimization Competition for Chip Macro Placement. Pure-Python, CPU-only, zero-EDA-toolchain SDK evaluated on BBOPlace-Bench and cross-technology private held-out circuits.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f7f8fb;
+      --bg-tint: #f2f3fa;
+      --ink: #171923;
+      --ink-muted: #4a5568;
+      --ink-light: #6b7280;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #46479d;
+      --primary-dark: #33347a;
+      --accent: #fc4d00;
+      --accent-soft: #fff4ef;
+      --crimson: #c00000;
+      --radius: 10px;
+      --max-w: 1020px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.6rem 1rem;
+      z-index: 1000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 0.75rem; top: 0.75rem; border-radius: 6px; }
+
+    /* Top Nav */
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      display: inline-block;
+    }
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--primary); }
+
+    /* Hero */
+    .hero {
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(900px 320px at 85% -10%, rgba(70, 71, 157, 0.08), transparent 65%),
+        radial-gradient(640px 260px at 10% 0%, rgba(252, 77, 0, 0.06), transparent 60%),
+        var(--bg);
+    }
+    .hero-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 3.5rem 1.25rem 3rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(252, 77, 0, 0.25);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      max-width: 24ch;
+    }
+    .hero-sub {
+      margin: 0 0 1.6rem;
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      max-width: 68ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 2.2rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Key Specs Strip */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.85rem;
+    }
+    .spec-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+    }
+    .spec-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-light);
+      margin-bottom: 0.25rem;
+    }
+    .spec-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .spec-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Main Content */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+    section {
+      padding: 2.75rem 0 0;
+      scroll-margin-top: 4.25rem;
+    }
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.5rem;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      padding-bottom: 0.45rem;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    h2::before {
+      content: "";
+      width: 5px;
+      height: 1.15em;
+      border-radius: 3px;
+      background: var(--primary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    h3 {
+      margin: 1.35rem 0 0.5rem;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+    p { margin: 0 0 0.95rem; color: var(--ink); }
+    ul, ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+    li { margin-bottom: 0.42rem; }
+    a { color: var(--primary); text-underline-offset: 2px; }
+    a:hover { color: var(--accent); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--primary-dark);
+    }
+
+    /* Cards Grid */
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.1rem;
+      margin: 1.15rem 0 1.25rem;
+    }
+    .card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+    }
+    .card.track-1 { border-top: 3px solid var(--primary); }
+    .card.track-2 { border-top: 3px solid var(--accent); }
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+    .tag-blue { background: var(--bg-tint); color: var(--primary); }
+    .tag-orange { background: var(--accent-soft); color: var(--accent); }
+    .card h3 { margin-top: 0.15rem; }
+
+    /* Formula / Callout */
+    .callout {
+      background: var(--bg-tint);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1rem 1.2rem;
+      margin: 1.1rem 0 1.25rem;
+    }
+    .callout-accent {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .formula {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin: 0.8rem 0 1rem;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      min-width: 560px;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .date-col { white-space: nowrap; font-weight: 600; color: var(--primary-dark); }
+
+    /* Organizers */
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+    .org-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+      background: #fff;
+    }
+    .org-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.15rem;
+    }
+    .org-role {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+    }
+    .org-affil {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.55rem;
+    }
+    .org-mail {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 2rem 1.25rem;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero-inner { padding: 2.3rem 1rem 2rem; }
+      nav ul { gap: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>BBOPlace 2027</a>
+      <nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#tracks">Tracks</a></li>
+          <li><a href="#benchmarks">Benchmarks &amp; SDK</a></li>
+          <li><a href="#evaluation">Evaluation</a></li>
+          <li><a href="#timeline">Timeline</a></li>
+          <li><a href="#organizers">Organizers</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero" id="top">
+    <div class="hero-inner">
+      <div class="eyebrow">2027 Competition · Pure-Python · Zero EDA Toolchain</div>
+      <h1>BBOPlace 2027: Single- and Multi-Objective Black-Box Optimization for Chip Macro Placement</h1>
+      <p class="hero-sub">
+        A standardized, reproducible black-box optimization competition on real-world VLSI chip macro placement—featuring single-objective wirelength and three-objective physical-proxy tracks powered by a lightweight CPU-only Python SDK.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#tracks">Explore Competition Tracks</a>
+        <a class="btn btn-outline" href="https://github.com/lamda-bbo/BBOPlace-Bench" target="_blank" rel="noopener">BBOPlace-Bench (GitHub)</a>
+        <a class="btn btn-outline" href="https://github.com/lamda-bbo/WireMask-BBO" target="_blank" rel="noopener">WireMask-BBO (GitHub)</a>
+        <a class="btn btn-outline" href="https://github.com/lamda-bbo/bboplace2027" target="_blank" rel="noopener">Competition Repository</a>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-card">
+          <div class="spec-label">Tracks</div>
+          <div class="spec-value">2 Independent Tracks</div>
+          <div class="spec-note">SO-BBOPlace &amp; MO-BBOPlace</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Evaluation Budget</div>
+          <div class="spec-value">1,000 Evals / Seed</div>
+          <div class="spec-note">Separate per track · 3 fixed seeds</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">SDK Runtime</div>
+          <div class="spec-value">Pure Python · CPU-Only</div>
+          <div class="spec-note"><code>bboplace-comp2027</code> (MIT)</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Final Ranking</div>
+          <div class="spec-value">70% Held-Out + 30% Public</div>
+          <div class="spec-note">Private cross-technology circuits</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <section id="overview">
+      <h2>Overview &amp; Motivation</h2>
+      <p>
+        Chip macro placement is a foundational, high-impact stage of Electronic Design Automation (EDA) that governs final chip power, performance, and area (PPA). A modern VLSI netlist contains tens to hundreds of large functional blocks (<em>macros</em>, such as SRAM arrays and IP cores) alongside millions of smaller standard cells. From an optimization perspective, macro placement poses a challenging, high-dimensional, constrained, and inherently multi-objective black-box optimization (BBO) problem under tight evaluation budgets.
+      </p>
+      <p>
+        Building on our group's open-source foundations—<strong>WireMask-BBO</strong> (NeurIPS 2023) and <strong>BBOPlace-Bench</strong> (IEEE TEVC, 2026)—<strong>BBOPlace 2027</strong> eliminates the heavy C++/CUDA EDA toolchain barrier (such as DREAMPlace and OpenROAD) by packaging industrial circuits into a <code>pip</code>-installable, pure-Python, CPU-only SDK (<code>bboplace-comp2027</code>). The competition welcomes evolutionary algorithms, evolution strategies, multi-objective EAs, surrogate-assisted EAs, Bayesian optimization, quality-diversity search, and offline LLM-designed optimizers.
+      </p>
+    </section>
+
+    <section id="tracks">
+      <h2>Unified Formulation &amp; Competition Tracks</h2>
+      <p>
+        Both tracks share the deterministic <strong>Mask-Guided Optimization (MGO / Grid-Guide)</strong> formulation on a discretized <strong>224 &times; 224</strong> placement canvas. For a circuit with <em>M</em> movable macros, a candidate solution is a continuous vector <code>x &isin; [0, 1]^(2M)</code> encoding normalized guide coordinates <code>(u_i, v_i)</code> for each macro. Macros are placed sequentially in a fixed deterministic order using a binary non-overlap position mask and a wire mask that selects legal cells minimizing incremental wirelength, breaking ties deterministically by proximity to <code>(u_i, v_i)</code>. Every legal decode yields an overlap-free, in-bounds macro layout.
+      </p>
+      <p>Participants may enter <strong>Track 1</strong>, <strong>Track 2</strong>, or <strong>both tracks</strong> (evaluated on independent leaderboards).</p>
+
+      <div class="cards-2">
+        <div class="card track-1">
+          <span class="tag tag-blue">Track 1 · Single-Objective</span>
+          <h3>SO-BBOPlace (Macro Wirelength)</h3>
+          <p>
+            Minimize <strong>Macro Placement Half-Perimeter Wirelength (MP-HPWL)</strong> summed over all macro-pin nets on high-dimensional industrial placement problems (<code>d &isin; [1,024, 2,658]</code> on public circuits) under a strict evaluation budget.
+          </p>
+          <ul>
+            <li><strong>Per-circuit score:</strong> Best verified legal MP-HPWL divided by a pre-locked positive baseline anchor (lower is better), averaged over 3 fixed seeds.</li>
+          </ul>
+        </div>
+
+        <div class="card track-2">
+          <span class="tag tag-orange">Track 2 · Multi-Objective</span>
+          <h3>MO-BBOPlace (Physical Proxies)</h3>
+          <p>
+            Explore trade-offs among layouts reachable through the shared decoder by simultaneously minimizing three deterministic, CPU-computable physical proxies:
+          </p>
+          <ol>
+            <li><strong>MP-HPWL (<em>f</em><sub>1</sub>):</strong> Macro-level half-perimeter wirelength.</li>
+            <li><strong>Top-Decile Grid RUDY Demand (<em>f</em><sub>2</sub>):</strong> Mean macro-net RUDY routing demand over the top 10% most congested cells on the 224 &times; 224 grid.</li>
+            <li><strong>Macro Regularity (<em>f</em><sub>3</sub>):</strong> Area-weighted boundary-clearance penalty encouraging peripheral macro placement.</li>
+          </ol>
+          <ul>
+            <li><strong>Per-circuit score:</strong> 3-D hypervolume in normalized objective space (reference point <code>(1.1, 1.1, 1.1)</code>, higher is better) over up to <strong>K = 20</strong> verified legal non-dominated solutions from the run's evaluation log, averaged over 3 fixed seeds.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <h2>Benchmark Suites &amp; Pure-Python SDK</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Suite</th>
+              <th scope="col">Source &amp; Scope</th>
+              <th scope="col">Scale</th>
+              <th scope="col">Access &amp; Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Public Development Suite</strong></td>
+              <td>Curated subset drawn from <strong>BBOPlace-Bench</strong> covering <strong>ISPD 2005</strong> (<code>adaptec1</code>–<code>adaptec4</code>, <code>bigblue1</code>, <code>bigblue3</code>) and <strong>ICCAD 2015</strong> (<code>superblue</code> series)</td>
+              <td>ISPD 2005: <em>M</em> &isin; [543, 1,329], <em>d</em> &isin; [1,086, 2,658]<br>ICCAD 2015: <em>M</em> = 512, <em>d</em> = 1,024</td>
+              <td>Frozen &amp; packaged with the SDK at launch (30% of final rank weight)</td>
+            </tr>
+            <tr>
+              <td><strong>Private Held-Out Suite</strong></td>
+              <td>Private, undisclosed circuits synthesized under distinct technology nodes</td>
+              <td>Undisclosed prior to final verification</td>
+              <td>Hosted strictly on organizer servers to prevent offline overfitting and evaluate cross-technology generalization (70% of final rank weight)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Software Release (<code>bboplace-comp2027</code>, MIT License — Releasing Feb 15, 2027):</strong>
+        Pure Python 3.10–3.12 + NumPy/SciPy core evaluator requiring zero EDA toolchains (no DREAMPlace, CUDA, or OpenROAD). Ships with starter baselines for Track 1 (Random, CMA-ES, DE) and Track 2 (NSGA-II, NSGA-III, SPEA2, MOEA/D, SMS-EMOA), optional extras (e.g., BoTorch/TuRBO via PyTorch), a 5-minute quickstart notebook, and a Docker verification container implementing a clean <code>Solver.solve(evaluator, budget, seed)</code> interface.
+      </div>
+    </section>
+
+    <section id="evaluation">
+      <h2>Evaluation Protocol, Integrity &amp; Ranking</h2>
+      <ul>
+        <li><strong>Separate Budget &amp; Eligible Solutions:</strong> Each track has a separate budget of <strong>B = 1,000 candidate evaluations</strong> per circuit and seed across <strong>R = 3 fixed seeds</strong> (batch calls count per candidate). Only legal candidates evaluated during that run are eligible for scoring; in Track 2, the solver selects up to <strong>K = 20</strong> verified legal non-dominated solutions from the run's evaluation log.</li>
+        <li><strong>Offline Reproducible Verification:</strong> Participants submit self-contained runnable Python solvers executed inside isolated, network-disabled organizer containers (<code>--network none</code>) under uniform CPU/RAM/time limits. External network/API calls and instance-specific precomputed lookup tables are prohibited.</li>
+        <li><strong>AI Disclosure:</strong> Teams are required to disclose any AI assistance used in designing their solvers.</li>
+        <li><strong>Code Confidentiality &amp; IP:</strong> Submitted verification packages are accessible strictly to authorized organizers for verification and will not be publicly released. Teams retain their rights in their original code; after awards, winning teams are encouraged to share their code voluntarily via opt-in links.</li>
+      </ul>
+
+      <h3>Final Weighted Ranking Formula (Per Track)</h3>
+      <p>
+        Within each track, entrants are ranked per circuit by their 3-seed mean score (rank 1 is best; ties receive average rank). Final ranking combines held-out and public average ranks:
+      </p>
+      <div class="formula">Score = 0.70 &times; mean_rank(held-out circuits) + 0.30 &times; mean_rank(public circuits) &nbsp;&nbsp;[lower is better]</div>
+      <p>
+        Ties in final <code>Score</code> are broken by the corresponding 70% / 30% weighted mean normalized metric (lower is better for Track 1; higher is better for Track 2). Complete operational specifications (uniform resource caps, public normalization anchors/bounds, candidate-logging API, and crash/timeout handling) will be published and frozen alongside the SDK at launch.
+      </p>
+    </section>
+
+    <section id="timeline">
+      <h2>Key Dates &amp; Milestones</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Milestone</th>
+              <th scope="col">Date</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Official Launch &amp; SDK Release</strong></td>
+              <td class="date-col">Feb 15, 2027</td>
+              <td><code>bboplace-comp2027</code> SDK, curated public BBOPlace-Bench suite, starter baselines, frozen rules, and Docker template released; registration opens</td>
+            </tr>
+            <tr>
+              <td><strong>Preliminary Leaderboard</strong></td>
+              <td class="date-col">Apr 1, 2027</td>
+              <td>Format validation and smoke-test evaluation on public circuits opens</td>
+            </tr>
+            <tr>
+              <td><strong>Final Code Submission Deadline</strong></td>
+              <td class="date-col">Jun 1, 2027 (23:59 AoE)</td>
+              <td>Final runnable Python solver submission closes</td>
+            </tr>
+            <tr>
+              <td><strong>Isolated Offline Verification</strong></td>
+              <td class="date-col">Jun 2–22, 2027</td>
+              <td>Organizer container execution across public and private held-out suites</td>
+            </tr>
+            <tr>
+              <td><strong>Final Results Announced</strong></td>
+              <td class="date-col">Jun 25, 2027</td>
+              <td>Verified final leaderboards published online</td>
+            </tr>
+            <tr>
+              <td><strong>On-Site Session &amp; Awards</strong></td>
+              <td class="date-col">Jul 2027</td>
+              <td>Competition presentation, top-team talks, and award certificates</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="organizers">
+      <h2>Organizers &amp; Foundations</h2>
+      <p>In accordance with competition impartiality standards, <em>neither organizer will submit entries to this competition</em>.</p>
+
+      <div class="org-grid">
+        <div class="org-card">
+          <div class="org-name">Chao Qian <span class="tag tag-blue">Main Contact</span></div>
+          <div class="org-role">Professor · IEEE Senior Member</div>
+          <div class="org-affil">State Key Laboratory of Novel Software Technology &amp; School of Artificial Intelligence, Nanjing University, China</div>
+          <div class="org-mail"><a href="mailto:qianc@nju.edu.cn">qianc@nju.edu.cn</a></div>
+        </div>
+        <div class="org-card">
+          <div class="org-name">Ke Xue</div>
+          <div class="org-role">Postdoctoral Researcher</div>
+          <div class="org-affil">State Key Laboratory of Novel Software Technology &amp; School of Artificial Intelligence, Nanjing University, China</div>
+          <div class="org-mail"><a href="mailto:xuek@lamda.nju.edu.cn">xuek@lamda.nju.edu.cn</a></div>
+        </div>
+      </div>
+
+      <h3>Open-Source Foundations &amp; References</h3>
+      <ul>
+        <li>
+          <strong>BBOPlace-Bench (IEEE TEVC, 2026):</strong> K. Xue et al., "BBOPlace-Bench: Benchmarking Black-Box Optimization for Chip Placement," <em>IEEE Transactions on Evolutionary Computation</em>, early access, 2026.
+          <a href="https://doi.org/10.1109/TEVC.2026.3712410" target="_blank" rel="noopener">DOI</a> ·
+          <a href="https://github.com/lamda-bbo/BBOPlace-Bench" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="https://github.com/lamda-bbo/BBOPlace-miniBench" target="_blank" rel="noopener">BBOPlace-miniBench</a>
+        </li>
+        <li>
+          <strong>WireMask-BBO (NeurIPS 2023):</strong> Y. Shi, K. Xue, L. Song, and C. Qian, "Macro Placement by Wire-Mask-Guided Black-Box Optimization," <em>NeurIPS</em>, 2023.
+          <a href="https://github.com/lamda-bbo/WireMask-BBO" target="_blank" rel="noopener">GitHub</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>BBOPlace 2027</strong> · LAMDA-BBO, Nanjing University</div>
+      <div>SDK &amp; Baselines: MIT License · Third-party software and public circuit data retain their respective licenses.</div>
+    </div>
+  </footer>
+</body>
+</html>
